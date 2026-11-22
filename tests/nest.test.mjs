@@ -112,7 +112,8 @@ assert.equal(pool.find(b => b.who === 'Наташа').won, false);
 const wSam = Math.abs(3200 - k.birth.weight), wPep = Math.abs(3600 - k.birth.weight);
 assert.equal(pool.find(b => b.who === 'Сэм').won, wSam <= wPep);
 const eyesNow = String(k.genes.eyes.v);
-assert.equal(pool.find(b => b.who === 'Баки').won, /голуб/.test(eyesNow));
+assert.equal(pool.find(b => b.who === 'Баки').won, N.colorOf(eyesNow) === 'blue', `глаза ${eyesNow}`);
+assert.equal(N.colorOf('серо-голубые'), 'blue'); assert.equal(N.colorOf('карие'), 'brown'); assert.equal(N.colorOf('тёмно-каштановые'), 'chestnut');
 // ночи
 const night = N.night(k);
 assert.ok(night.list.length >= 3 && night.list.length <= 4, 'новорождённая будит 3–4 раза');

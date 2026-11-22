@@ -306,6 +306,16 @@ export function poolAdd(k, { who, what, bet, stake }) {
 }
 function parseBetDate(s) { const m = String(s).match(/(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/); if (!m) return null; const y = m[3] ? (m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])) : new Date().getFullYear(); return new Date(y, Number(m[2]) - 1, Number(m[1])).getTime(); }
 const firstNum = (s) => { const m = String(s).replace(',', '.').match(/\d+(\.\d+)?/); return m ? Number(m[0]) : null; };
+/** Основной цвет (для глаз и волос): «серо-голубые» → голубой — по последней части. */
+const COLORS = [[/голуб|син/, 'blue'], [/сер/, 'grey'], [/кар|корич/, 'brown'], [/зел/, 'green'], [/орех/, 'hazel'], [/черн/, 'black'], [/рыж/, 'red'], [/каштан/, 'chestnut'], [/рус/, 'ash'], [/светл|блонд|бел/, 'blond'], [/утро|morning/, 'утро'], [/день|днём|днем/, 'день'], [/вечер/, 'вечер'], [/ноч/, 'ночь']];
+export function colorOf(t) {
+    const s = String(t || '').toLowerCase().replace(/ё/g, 'е').trim();
+    if (!s) return '';
+    const last = s.split(/[-\s,]+/).filter(Boolean).pop() || s;
+    for (const [re, v] of COLORS) if (re.test(last)) return v;
+    for (const [re, v] of COLORS) if (re.test(s)) return v;
+    return '';
+}
 const dayPart = (h) => (h < 5 || h >= 22 ? 'ночь' : h < 12 ? 'утро' : h < 17 ? 'день' : 'вечер');
 /** Итоги после родов: по каждой теме — ближайшая ставка выигрывает. Внешность и первое слово — руками. */
 export function poolSettle(k) {
@@ -323,7 +333,7 @@ export function poolSettle(k) {
         if (what === 'date') score = (b) => { const t = parseBetDate(b.bet); return t == null ? Infinity : Math.abs(t - truth.date); };
         else if (what === 'weight') score = (b) => { let v = firstNum(b.bet); if (v == null) return Infinity; if (v < 20) v *= 1000; return Math.abs(v - truth.weight); };
         else if (what === 'height') score = (b) => { const v = firstNum(b.bet); return v == null ? Infinity : Math.abs(v - truth.height); };
-        else score = (b) => (String(b.bet).toLowerCase().replace(/ё/g, 'е').includes(String(truth[what]).toLowerCase().replace(/ё/g, 'е').slice(0, 5)) ? 0 : Infinity);
+        else score = (b) => (colorOf(b.bet) && colorOf(b.bet) === colorOf(truth[what]) ? 0 : Infinity);
         const best = Math.min(...list.map(score));
         for (const b of list) b.won = Number.isFinite(best) && score(b) === best;
         settled++;
