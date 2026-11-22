@@ -252,3 +252,5 @@
 #lf-app :is(.zr-dowry-h, .zr-song-h) { background: none; }
 #lf-app .zr-env { color: #4a3424; }
 #lf-app .zr-dowry-t b { color: var(--lf-text, #f3e9ee); }
+#lf-app .lf-mini { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(0, 0, 0, .2); color: inherit; font: 500 12px -apple-system, system-ui, sans-serif; cursor: pointer; white-space: nowrap; -webkit-appearance: none; appearance: none; }
+#lf-app .lf-mini.on { border-color: var(--lf-rose, #f2a2c6); background: rgba(242, 162, 198, .16); }
