@@ -116,8 +116,8 @@ export function syncRepro() {
 
 // ───────────── родители ─────────────
 
-const canon = (n) => (A?.canonName?.(n) || n || '');
-const same = (a, b) => (A?.sameName ? A.sameName(a, b) : String(a).toLowerCase() === String(b).toLowerCase());
+export const canon = (n) => (A?.canonName?.(n) || n || '');
+export const same = (a, b) => (A?.sameName ? A.sameName(a, b) : String(a).toLowerCase() === String(b).toLowerCase());
 export const short = (n) => (A?.shortName ? A.shortName(canon(n)) : String(n || '').split(/\s+/)[0]);
 export const userName = () => canon(ctx().name1) || ctx().name1 || '';
 

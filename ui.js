@@ -6,6 +6,7 @@ import { A } from './engine.js';
 import { weekInfo, usView, movesNow, PLAN, VACCINES, MILESTONES, DOMAIN, ILLNESSES, sleepNorm, feedWord, pct, visitEvery } from './data.js';
 import * as D from './doctor.js';
 import { bookTab, bookAdd, bookDel } from './book.js';
+import * as N from './nest.js';
 import { ROWS, GROUPS, EYES, HAIR, TEXTURE, SKIN, BUILD, TEMP, TALENTS, POWER_KINDS, POWER_FAMILIES, SERUM, STONES, IQ_TIER, tempType, rollRow, rollAll, ANALYZE_SYSTEM, analyzeInput, normalizeProfile, lookEn, faceEn, isHedyBucky, loreFixed } from './genes.js';
 
 const esc = (v) => A.esc(v);
@@ -77,8 +78,8 @@ export function renderKid(id) {
     try { E.tick(); } catch (e) { console.warn('[Зёрнышко]', e); }
     const c = E.clock();
     const preg = k.stage === 'preg';
-    const tabs = preg ? [['now', 'Сейчас'], ['plan', 'План'], ['genes', 'Гены'], ['us', 'УЗИ'], ['bond', 'Связь'], ['book', 'Книга']]
-        : [['now', 'Сейчас'], ['health', 'Здоровье'], ['grow', 'Развитие'], ['genes', 'Гены'], ['bond', 'Связь'], ['album', 'Альбом'], ['book', 'Книга']];
+    const tabs = preg ? [['now', 'Сейчас'], ['plan', 'План'], ['genes', 'Гены'], ['us', 'УЗИ'], ['bond', 'Связь'], ['nest', 'Гнездо'], ['book', 'Книга']]
+        : [['now', 'Сейчас'], ['health', 'Здоровье'], ['grow', 'Развитие'], ['genes', 'Гены'], ['bond', 'Связь'], ['nest', 'Гнездо'], ['album', 'Альбом'], ['book', 'Книга']];
     let tab = zui.tab[k.id] || 'now';
     if (!tabs.some(([t]) => t === tab)) tab = 'now';
     const img = heroImg(k);
@@ -91,7 +92,7 @@ export function renderKid(id) {
         <div class="lf-pethero-t"><h2>${esc(E.kidName(k))}</h2><span>${esc(sub)}</span></div></section>`;
     const body = {
         now: () => (preg ? pregNow(k, c) : babyNow(k, c)), plan: () => pregPlan(k, c), genes: () => genesTab(k), us: () => usTab(k, c),
-        bond: () => (preg ? pregBond(k) : babyBond(k, c)), health: () => healthTab(k, c), grow: () => growTab(k, c), album: () => albumTab(k), book: () => bookTab(k),
+        bond: () => (preg ? pregBond(k) : babyBond(k, c)), health: () => healthTab(k, c), grow: () => growTab(k, c), album: () => albumTab(k), book: () => bookTab(k), nest: () => N.nestTab(k, ic),
     }[tab]?.() || '';
     return `<div class="zr">${hero}${seg(tabs, tab, 'tab', ` data-id="${esc(k.id)}"`)}${body}</div>`;
 }
@@ -622,6 +623,7 @@ export async function onClick(ev) {
     const rerender = () => { A.render(); try { A.updatePrompt(); } catch { /* */ } };
     try {
         if (act.startsWith('doc-') && await D.onDocClick(act, el, box, { val, readChips, rerender })) return;
+        if (act.startsWith('nest-') && await N.onNestClick(act, el, k, { val, rerender })) return;
         switch (act) {
             case 'open': A.ui.who = `zr:${el.dataset.id}`; A.ui.tab = 'person'; A.closeSheet(); if (!A.ui.open) A.openHub('person'); else A.render(); return;
             case 'new': A.closeSheet(); setTimeout(newKidSheet, 230); return;
@@ -771,6 +773,7 @@ export function onChange(ev) {
         try { A.updatePrompt(); } catch { /* */ }
         return;
     }
+    if (el.dataset?.zact === 'nest-dad') { N.nui.who[`dad:${el.dataset.id}`] = !!el.checked; return; }
     if (el.dataset?.zfile && el.files?.[0]) {
         const k = E.kidById(el.dataset.id);
         if (!k) return;
@@ -779,6 +782,7 @@ export function onChange(ev) {
             const path = await A.uploadImage(await A.fileToJpeg(el.files[0], 1400), `zr_${kind}`);
             const c = E.clock();
             if (kind === 'us') { const tm = E.term(k, c.t); const x = { img: path, week: tm?.ow || 0, day: tm?.od ?? null, at: c.t, own: true }; k.preg.us = [...(k.preg.us || []), x]; setTimeout(() => E.describeUS(k, x).then(usSeen), 300); }
+            else if (kind === 'nest') { N.addPhoto(k, path); }
             else if (kind === 'book') { bookAdd(k, { text: el.closest('.zr-book')?.querySelector('[data-zin="book-text"]')?.value || '', img: path }); }
             else { const ag = E.age(k, c.t); k.album = [...(k.album || []), { img: path, label: ag?.label || '', at: c.t, own: true }]; k.img = path; }
             E.save(); A.render();

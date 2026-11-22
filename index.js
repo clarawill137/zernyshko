@@ -5,6 +5,7 @@ import { extension_prompts } from '../../../../script.js';
 import * as E from './engine.js';
 import * as U from './ui.js';
 import * as D from './doctor.js';
+import * as N from './nest.js';
 
 const ID = 'zr';
 let api = null;
@@ -59,7 +60,9 @@ function register() {
         prompt: (type) => {
             if (asleep()) return '';
             try { toastEvents(E.tick()); } catch { /* */ }
-            return [E.promptNote(type), D.promptDoc()].filter(Boolean).join('\n');
+            let nn = '';
+            try { nn = N.nestNote(type); } catch (e) { console.warn('[Зёрнышко] гнездо', e); }
+            return [E.promptNote(type), D.promptDoc(), nn].filter(Boolean).join('\n');
         },
         // карточка-«артефакт» в посте с фото УЗИ — сюда идёт снимок из Зёрнышка (тот, что видят боты)
         artImage: (info) => (asleep() ? null : E.usForArt(info)),
@@ -71,6 +74,7 @@ function register() {
         },
         afterPost: (i, j, m) => {
             if (asleep()) return;
+            try { N.spend(i); } catch { /* */ }
             let ev = [];
             try { ev = D.onBotPost(i, j?.zr); } catch (e) { console.warn('[Зёрнышко] врач', e); }
             toastEvents([...ev, ...E.afterPost(i, j, m)]);
