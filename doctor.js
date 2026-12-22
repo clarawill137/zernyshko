@@ -338,7 +338,7 @@ export async function onUserPost(i) {
             `Врачи: ${docs().map(d => `${d.name} (${ROLES[d.role]})`).join('; ')}.`,
             ag.items.length ? `Пункты приёма (id — что): ${ag.items.map(x => `${x.id} — ${x.name}`).join('; ')}` : '',
             k.stage === 'preg' ? `Осложнения (id — что): ${COMPLICATIONS.map(c => `${c.id} — ${c.name}`).join('; ')}` : '',
-            `ПОСТ:\n${text.slice(0, 6000)}`,
+            `ПОСТ:\n${text.length > 24000 ? `${text.slice(0, 9000)}\n[…]\n${text.slice(-15000)}` : text}`,   // её посты — до 16 000 знаков; было — первые 6000
         ].filter(Boolean).join('\n\n');
         const j = A.extractJson(await A.askModel([{ role: 'system', content: USER_SYSTEM }, { role: 'user', content: input }], 500));
         if (!j || !j.visit) return [];
